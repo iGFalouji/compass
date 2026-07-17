@@ -365,9 +365,6 @@ tmux attach -t compass_20260424
 # Ctrl-b d to detach; tmux ls to list; tmux kill-session -t <name> to stop.
 ```
 
-See [`TMUX_CHEATSHEET.md`](TMUX_CHEATSHEET.md) for more recipes
-(detached launch, peek without attaching, kill-session, etc.).
-
 ## 8. Offline metric recomputation
 
 If you change a metric definition in `src/metrics/` you do **not**
@@ -978,18 +975,3 @@ The full experiment × scenario × σ matrix is driven by
 `experiment.experiments` in `configs/experiment.yaml` (see
 `utils.seeds.build_episode_list`).  All timings are wall-clock and
 hardware-dependent; report CPU/RAM alongside figures.
-
-## 18. Known limitations
-
-- **Scenario composition** is still token lists / ratio templates under
-  `scenarios:`; a YAML `mix: {A1: 0.4, …}` style is not implemented yet
-  (see [`implementation_design.md` §14](implementation_design.md)).
-- `sigma_i` (sensing noise) and `sigma_oracle` are independent knobs.
-- E2 uses one fixed σ for the fleet; E1 / E3 / E4 sample per-agent σ
-  in `[0, σ_condition]` per episode.
-- REPUTATION fusion is unavailable in Regime A by design.
-- A7 (EMCON) vessels never transmit and do not maintain TM / RP.
-- D2 Reputation-Convergence-Speed still uses a pragmatic proxy
-  (per-step RP traces are logged but not yet post-processed).
-- `analysis/figures.py` produces the base six panels; extended
-  camera-ready multi-panel layouts remain to be added.
