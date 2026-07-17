@@ -1,0 +1,151 @@
+# ============================================================
+# analysis_plots.yaml — controls 26ACSOS_plots.ipynb
+# ============================================================
+# Edit this file to control what is plotted, from where, and
+# where outputs land.  The notebook reads it at run-time so
+# no code changes are needed for routine re-runs.
+
+# ── Source ───────────────────────────────────────────────────────────────────
+# run_tag selects experiments/<run_tag>/metrics_offline.parquet
+run_tag: "20260429-154904"
+
+# ── Destination ──────────────────────────────────────────────────────────────
+# A YYYYMMDD-HHMMSS sub-folder is created here at run-time (relative to REPO)
+figures_base: "experiments/figures"
+
+# ── Experiment identifiers ────────────────────────────────────────────────────
+experiments: ["E1", "E2", "E3", "E4", "E5"]
+
+# ── Plot axes ────────────────────────────────────────────────────────────────
+fleet_sizes: [10, 20, 60]   # rows in each subplot grid
+ttl_values: [1, 5]           # columns (TTL only varies in Regime B)
+
+# ── Aggregation mode ordering (after SELF correction) ────────────────────────
+# Buggy SELF rows are dropped; SELF_OCCLUDED data is relabelled SELF.
+agg_order: ["CBS", "SELF", "UMEAN", "TRUST", "REPUTATION"]
+
+# ── CCR ───────────────────────────────────────────────────────────────────────
+# ⚠ M4_CCR in metrics_offline.parquet was computed by the BUGGY src/metrics/m4_ccr.py,
+#   which counts ALL cells present in the belief map (including obstacle-predicted cells)
+#   as "covered".  This inflates CCR.
+#
+# The CORRECT definition (src/metrics/m4_ccr_final.py) is:
+#   K_i^free = { c | B_i(c) <= 0.5 }
+#   CCR_final = | (⋃_i K_i^free) ∩ G_free | / |G_free |
+#
+# ccr_exact_recompute: true (default, REQUIRED for paper) reads episode_result.pkl
+#   files from the raw results dir, computes the correct CCR, and caches the result.
+# ccr_exact_recompute: false uses the BUGGY M4_CCR — DO NOT use for paper figures.
+ccr_exact_recompute: true
+
+# ── Metrics to plot ────────────────────────────────────────────────────────────
+# column        : parquet column name (or special "CCR_final" for exact CCR)
+# full_name     : long metric name for plot title
+# abbr          : abbreviation shown in axis label and title
+# ideal         : "higher" | "lower" (direction for significance rationale)
+# bounded       : true  → y-axis clipped to [0, 1.05]
+# include_cbs   : true  → CBS bars included in the plot
+# decentralised_only: true → CBS excluded; only decentralised planner groups
+# ccr_exact     : true → triggers sparse-exact recomputation from pkl files
+
+metrics:
+  - column: M1_NSR
+    full_name: "Navigation Success Rate"
+    abbr: NSR
+    ideal: higher
+    bounded: true
+    include_cbs: true
+    decentralised_only: false
+
+  - column: M2_PE_mean
+    full_name: "Path Efficiency"
+    abbr: PE
+    ideal: higher
+    bounded: true
+    include_cbs: true
+    decentralised_only: false
+
+  - column: M3_ESR
+    full_name: "Encounter Safety Rate"
+    abbr: ESR
+    ideal: higher
+    bounded: true
+    include_cbs: true
+    decentralised_only: false
+
+  - column: CCR_final
+    full_name: "Collective Coverage Ratio"
+    abbr: CCR
+    ideal: higher
+    bounded: true
+    include_cbs: false
+    decentralised_only: true
+    ccr_exact: true
+
+  - column: M5_BMA_mean
+    full_name: "Belief Map Accuracy"
+    abbr: BMA
+    ideal: higher
+    bounded: true
+    include_cbs: false
+    decentralised_only: true
+
+  - column: M9_COR
+    full_name: "Communication Overhead Ratio"
+    abbr: COR
+    ideal: lower
+    bounded: false
+    include_cbs: false
+    decentralised_only: true
+
+  - column: crash_rate
+    full_name: "Crash Rate"
+    abbr: CR
+    ideal: lower
+    bounded: true
+    include_cbs: true
+    decentralised_only: false
+
+  - column: stuck_rate
+    full_name: "Stuck Rate"
+    abbr: SR
+    ideal: lower
+    bounded: true
+    include_cbs: true
+    decentralised_only: false
+
+  - column: M17_PL_dec
+    full_name: "Travel Latency"
+    abbr: TL
+    ideal: lower
+    bounded: false
+    include_cbs: false
+    decentralised_only: true
+
+# ── Figure style ──────────────────────────────────────────────────────────────
+figure:
+  dpi: 300
+  formats: ["pdf", "png"]
+  cell_width: 5.0    # width per subplot column (inches)
+  cell_height: 3.5   # height per subplot row (inches)
+
+# ── Statistical significance ──────────────────────────────────────────────────
+significance:
+  alpha: 0.05
+
+  # Each entry defines one experimental variable to test.
+  # name  : column in the working DataFrame
+  # label : display label in plots and printed output
+  factors:
+    - name: ttl_payload
+      label: "TTL"
+    - name: regime
+      label: "Regime"
+    - name: aggregation_plot
+      label: "Aggregation"
+    - name: fleet_size
+      label: "Fleet Size"
+    - name: sigma
+      label: "Noise (σ)"
+    - name: scenario
+      label: "Archetype (Scenario)"

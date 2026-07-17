@@ -1,0 +1,183 @@
+# ============================================================================
+# COMPASS ACSOS 2026 — Experiment Configuration
+# Single source-of-truth for all simulation parameters.
+# References: outlines_2.tex §2, §6, §7
+# ============================================================================
+
+environment:
+  grid_size: 50
+  cell_resolution_m: 20.0
+  obstacle_density: 0.10
+  episode_horizon: 200
+
+archetypes:
+  A1:
+    name: "High-cap vessel"
+    fov_deg: 120
+    dov_cells: 7
+    cr_cells: 10          # §2.1 owner update 2026-04-23 (was 5)
+    mc_steps: 200
+    comms: true
+    encounter_radius_cells: 3    # §6.9 — 3 cells (~60 m on 20 m/cell grid)
+    colour: "#1f77b4"
+    polygon: "triangle"
+  A5:
+    name: "Legacy vessel"
+    fov_deg: 45
+    dov_cells: 4
+    cr_cells: 5          # §2.1 owner update 2026-04-23 (was 3)
+    mc_steps: 20
+    comms: true
+    encounter_radius_cells: 3
+    colour: "#ff7f0e"
+    polygon: "square"
+  A7:
+    name: "Silent vessel (EMCON)"
+    fov_deg: 90
+    dov_cells: 4
+    cr_cells: 0
+    mc_steps: 200
+    comms: false
+    encounter_radius_cells: 3
+    colour: "#2ca02c"
+    polygon: "diamond"
+
+scenarios:
+  S1:
+    name: "E1_regime_A"
+    composition: { A1: 0.6, A5: 0.4, A7: 0.0 }
+    sigma_override: null
+  S2:
+    name: "E1_regime_B"
+    composition: { A1: 0.6, A5: 0.4, A7: 0.0 }
+    sigma_override: null
+  S3:
+    name: "E2_regime_A"
+    composition: { A1: 0.0, A5: 0.6, A7: 0.4 }
+    sigma_override: 2.0
+  S4:
+    name: "E2_regime_B"
+    composition: { A1: 0.0, A5: 0.6, A7: 0.4 }
+    sigma_override: 2.0
+  S5:
+    name: "E3_regime_A"
+    composition: { A1: 0.5, A5: 0.5, A7: 0.0 }
+    sigma_override: null
+  S6:
+    name: "E3_regime_B"
+    composition: { A1: 0.5, A5: 0.5, A7: 0.0 }
+    sigma_override: null
+  S7:
+    name: "E4_regime_A"
+    composition: { A1: 0.4, A5: 0.4, A7: 0.2 }
+    sigma_override: null
+  S8:
+    name: "E4_regime_B"
+    composition: { A1: 0.4, A5: 0.4, A7: 0.2 }
+    sigma_override: null
+  S9:
+    name: "E5_regime_A"
+    composition: { A1: 0.0, A5: 0.0, A7: 1.0 }
+    sigma_override: null
+trust:
+  learning_rate: 0.10
+  neutral_prior: 0.5
+  self_trust: 1.0
+  e_max_cells: 1.0
+
+hungarian:
+  delta_max_cells: 2.0
+
+planner:
+  reverse_penalty_factor: 2.0
+  heuristic: "chebyshev"
+
+termination:
+  stuck_patience: 20
+
+communication:
+  ttl_tm: 1
+  regime_a:
+    ttl_payload: 1
+  regime_b:
+    ttl_payload_levels: [1, 5]
+
+# Matrix driver: E× ↔ (scenario, regime) is explicit; per experiment ``sigmas`` gives
+# both the condition levels to sweep and how each level is turned into per-agent
+# noise (``sample`` = U(0, σ) per agent; ``fixed`` = all agents = σ).  CBS baselines
+# are listed per experiment.  ``aggregation_modes`` / ``ttl_payloads`` override the
+# defaults for all decentralised conditions in that E (E5: all-A7 → SELF + ttl 1).
+experiment:
+  seeds_per_condition: 25
+  fleet_sizes: [10, 20, 60]
+  # Defaults for each decentralised condition unless the experiment block overrides.
+  aggregation_modes:
+    regime_a: [SELF, SELF_OCCLUDED, UMEAN, TRUST]
+    regime_b: [SELF, SELF_OCCLUDED, UMEAN, TRUST, REPUTATION]
+  ttl_payloads:
+    regime_a: [1]
+    regime_b: [1, 5]
+  experiments:
+    E1:
+      sigmas:
+        assignment: sample
+        values: [0.0, 1.0, 2.0]
+      conditions:
+        - { scenario: S1, regime: A }
+        - { scenario: S2, regime: B }
+      baseline: Baseline-E1
+    E2:
+      sigmas:
+        assignment: fixed
+        values: [2.0]
+      conditions:
+        - { scenario: S3, regime: A }
+        - { scenario: S4, regime: B }
+      baseline: Baseline-E2
+    E3:
+      sigmas:
+        assignment: sample
+        values: [0.0, 1.0, 2.0]
+      conditions:
+        - { scenario: S5, regime: A }
+        - { scenario: S6, regime: B }
+      baseline: Baseline-E3
+    E4:
+      sigmas:
+        assignment: sample
+        values: [0.0, 1.0, 2.0]
+      conditions:
+        - { scenario: S7, regime: A }
+        - { scenario: S8, regime: B }
+      baseline: Baseline-E4
+    E5:
+      sigmas:
+        assignment: sample
+        values: [0.0, 1.0, 2.0]
+      conditions:
+        - { scenario: S9, regime: A }
+      baseline: Baseline-E5
+      aggregation_modes: [SELF]
+      ttl_payloads: [1]
+
+oracle:
+  timeout_s: 300.0      # §6.5 + owner update 2026-04-23 (was 120/30)
+
+safety:
+  d_enc_cells: 3
+  d_safe_cells: 2
+
+logging:
+  level: "WARNING"
+  format: "jsonl"
+
+runner:
+  # Precedence: CLI --n-workers > n_workers (absolute) >
+  #             floor(os.cpu_count * cpu_percent).
+  # n_workers: 24           # Uncomment to force exact worker count.
+  cpu_percent: 0.65          # 1.0 = use all cores; 0.5 = half; etc.
+  # n_workers_cap: 32       # Optional hard cap after cpu_percent resolution.
+  output_dir: "results"     # Used only when --output is not passed on the CLI.
+  tensorboard: true
+  subdir: "experiments"     # Overridden by --subdir on the CLI.
+  render: true              # Videos are always on by design.  Override with --no-render.

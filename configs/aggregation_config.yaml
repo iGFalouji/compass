@@ -1,0 +1,58 @@
+# ─── COMPASS Aggregation Pipeline Configuration ───────────────────────────────
+# Used by: tools/aggregate_assets.py
+# ──────────────────────────────────────────────────────────────────────────────
+
+source:
+  # Root directory containing per-episode condition folders
+  raw_dir: /datahome/tyavuz/compass_assets/assets/raw
+
+destination:
+  # Root directory for all aggregated outputs
+  aggregated_dir: /datahome/tyavuz/compass_assets/assets/aggregated
+
+compass:
+  # Path to the compass source tree (must be on PYTHONPATH)
+  src: /datahome/gfalouji/repos/autonomous.maritime/navigation/compass/src
+  # Path to the experiment config (passed to utils.config.load_config)
+  config: /datahome/gfalouji/repos/autonomous.maritime/navigation/compass/configs/experiment.yaml
+
+experiments:
+  # Experiments to include; remove any to skip.
+  include:
+    - E1
+    - E2
+    - E3
+    - E4
+    - E5
+
+workers:
+  # Number of parallel worker processes (0 = auto = cpu_count // 2)
+  n_workers: 0
+  # Episodes to buffer before flushing step rows to parquet
+  step_flush_every: 500
+
+outputs:
+  # ─── Flat Parquet tables ──────────────────────────────────────────────────
+  # aggregated/episodes.parquet      — one row per condition (9 195 rows)
+  episodes: true
+  # aggregated/steps_E{n}.parquet    — one row per (episode, step, agent)
+  steps: true
+  # aggregated/encounters.parquet    — one row per COLREG encounter event
+  encounters: true
+  # aggregated/agent_meta.parquet    — one row per (episode, agent)
+  agent_meta: true
+  # ─── Per-episode tensor archives (NPZ) ───────────────────────────────────
+  # aggregated/tensors/{tag}.npz
+  tensors: true
+
+tensors:
+  # (N, G, G) float32  — densified belief occupancy map at episode end
+  belief_final: true
+  # (N, N) float32     — final trust matrix from pkl trust_maps_final
+  trust_final: true
+  # (N, N) float32     — final reputation matrix from pkl reputation_maps_final
+  reputation_final: true
+  # (N, N, T) float32  — per-step trust series from episode.log TM fields
+  trust_series: true
+  # (N, N, T) float32  — per-step reputation series from episode.log RP fields
+  reputation_series: true

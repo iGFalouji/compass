@@ -1,0 +1,179 @@
+# ============================================================================
+# COMPASS — Offline Metrics Configuration
+# Controls metric sources, workers, output destination, and which metrics run.
+# Entry point: src/run_offline_metrics.py
+# ============================================================================
+
+# ── Source / destination ─────────────────────────────────────────────────────
+source:
+  # Root of the aggregated dataset (must contain episodes.parquet + tensors/).
+  aggregated_dir: results/aggregated/20260429-113458
+  # Root of the raw experiment outputs (contains per-seed sub-folders
+  # with <seed_folder>/<condition_folder>/metrics/episode_result.pkl).
+  # Required when mpm.load_maps: true.
+  raw_dir: results/experiments/20260429-113458
+destination:
+  # Output root.  A timestamped sub-folder is created here.
+  results_dir: experiments
+  # Override the auto-generated run tag (YYYYMMDD-HHMMSS).  null = auto.
+  run_tag: null
+
+# ── Parallelism ───────────────────────────────────────────────────────────────
+# Workers used for the tensor-level recomputation phase only.
+# null = auto (os.cpu_count() // 2, capped at 16).
+workers: null
+
+# ── Identity columns ──────────────────────────────────────────────────────────
+# Always written to the output parquet regardless of metric selection.
+identity_columns:
+  - tag
+  - experiment
+  - scenario
+  - regime
+  - aggregation
+  - ttl_payload
+  - fleet_size
+  - sigma
+  - seed_index
+  - seed
+  - n_agents
+  - architecture
+  - total_steps
+  - total_messages
+  - cbs_infeasible
+  - oracle_noise
+  - datetime_start
+  - datetime_end
+
+# ── Passthrough metrics ───────────────────────────────────────────────────────
+# Columns copied verbatim from episodes.parquet (already computed online).
+# Set enabled: false to exclude a column from the output entirely.
+# Deprecated metrics (M18_IPD, D5_NR_proxy) are kept for reuse; disable them
+# here if you want a clean output.
+passthrough:
+  # ── Family 1: Navigation quality ─────────────────────────────────────────
+  M1_NSR:      { enabled: true }
+  M2_PE_mean:  { enabled: true }
+  M3_ESR:      { enabled: true }
+  # ── Family 2: Cooperation quality ────────────────────────────────────────
+  M4_CCR:      { enabled: true }
+  M5_BMA_mean: { enabled: true }
+  M6_BMC_mean: { enabled: true }
+  # ── Family 3: Self-organisation ───────────────────────────────────────────
+  M7_ENT_mean: { enabled: true }   # can be overridden by tensor.M7_ENT_offline
+  M8_CV:       { enabled: true }   # can be overridden by tensor.M8_CV_offline
+  M9_COR:      { enabled: true }
+  # ── Family 4: Robustness ─────────────────────────────────────────────────
+  M10_NR:      { enabled: true }   # NaN per episode; filled by batch.M10_NR
+  M11_CRep:    { enabled: true }
+  M12_SRep:    { enabled: true }
+  M13_SPL:     { enabled: true }
+  M14_CC_mean: { enabled: true }
+  M15_MSI:     { enabled: true }
+  M16_RR:      { enabled: true }
+  M17_PL_dec:  { enabled: true }
+  M17_PL_CBS:  { enabled: true }
+  M17_PLR:     { enabled: true }
+  # ── Diagnostics ───────────────────────────────────────────────────────────
+  D1_TA:       { enabled: true }   # can be overridden by tensor.D1_TA_offline
+  D2_RCS:      { enabled: true }   # placeholder (0.0) until RP traces avail.
+  D3_EBU:      { enabled: true }
+  D4_CUR:      { enabled: true }
+  # ── Deprecated / extra (kept for potential reuse) ─────────────────────────
+  M18_IPD:     { enabled: true }
+  D5_NR_proxy: { enabled: true }
+  crash_rate:  { enabled: true }
+  stuck_rate:  { enabled: true }
+
+# ── Tensor-level offline metrics ─────────────────────────────────────────────
+# Recomputed directly from tensors/{tag}.npz. Overrides the passthrough value
+# for the corresponding output_col when enabled: true.
+# Workers (see above) are used to parallelise across tags.
+tensor:
+  M7_ENT_offline:
+    enabled: false          # set true to recompute belief entropy from tensors
+    output_col: M7_ENT_mean
+    description: "Shannon entropy of final belief maps (N,G,G), mean over agents"
+
+  M8_CV_offline:
+    enabled: false          # set true to recompute consensus variation from tensors
+    output_col: M8_CV
+    description: "Mean pairwise StdDev of belief values across agents per cell"
+
+  D1_TA_offline:
+    enabled: false          # set true to recompute trust accuracy from trust tensors
+    output_col: D1_TA
+    description: "Trust accuracy: mean trust diff between successful and crashed agents"
+
+# ── Batch / cross-episode metrics ─────────────────────────────────────────────
+# Computed by grouping the episode-level DataFrame on condition variables and
+# running a regression or aggregation across sigma values.
+batch:
+  M10_NR:
+    enabled: true
+    # Group these variables to form one "condition set" across sigma levels.
+    group_by:
+      - experiment
+      - scenario
+      - aggregation
+      - ttl_payload
+      - fleet_size
+      - regime
+    # The primary metric to use as X in NR_X = -dX/dsigma.
+    target_metric: M1_NSR
+    output_col: M10_NR     # overwrites the NaN passthrough column
+
+  # Second NR variant: degradation of Path Efficiency with noise.
+  M10_NR_PE:
+    enabled: true
+    group_by:
+      - experiment
+      - scenario
+      - aggregation
+      - ttl_payload
+      - fleet_size
+      - regime
+    target_metric: M2_PE_mean
+    output_col: M10_NR_PE
+
+# ── Derived metrics ───────────────────────────────────────────────────────────
+# Computed from aggregations of other metrics within the output DataFrame.
+derived:
+  NQG:
+    enabled: true
+    description: >
+      Navigation Quality Gap — per (experiment, fleet_size, sigma).
+      NQG = NSR_oracle - NSR_best_decentralised.
+      Positive NQG means the oracle outperforms the best decentralised mode.
+    oracle_architecture: cbs
+    decentralised_architectures:
+      - decentralised
+    group_by:
+      - experiment
+      - fleet_size
+      - sigma
+    nsr_col: M1_NSR
+    output_col: NQG
+
+# ── Middle Process Metrics (MPM) ──────────────────────────────────────────────
+# Stage 0 of the offline pipeline.  Builds one row per (tag, agent_id) with
+# per-agent intermediate measurements.  Saved as mpm.parquet in the run output
+# directory alongside episodes_offline.parquet.
+#
+# MPM columns: tag, experiment, scenario, ..., agent_id, archetype_id,
+#   epoch_start, total_steps,
+#   nav_success, nav_stuck, nav_crash, termination_step, OL, AL, AL_all,
+#   PE, PE_all, n_reversals, n_encounters, [PL_step_time_total_s],
+#   [trust_mean_others, rep_mean_others]
+mpm:
+  enabled: true
+  # load steps_E*.parquet to compute PL_step_time_total_s (adds ~30s for E1)
+  load_steps: true
+  # load tensors/*.npz to compute trust_mean_others / rep_mean_others
+  load_tensors: true
+  # load tensors + raw pkl to compute agg_B, agg_B_th, bma (per-agent F1)
+  # requires source.raw_dir to be set
+  load_maps: true
+  # restrict to specific experiments; null = all experiments
+  experiments: null
+  output_filename: mpm.parquet

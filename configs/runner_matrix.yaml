@@ -1,0 +1,45 @@
+# ============================================================================
+# COMPASS — Runner Matrix (overrides only)
+# ----------------------------------------------------------------------------
+# This file holds **runner-level overrides** for a particular run (CPU budget,
+# worker count, top-level output subdir, render flags).  It does NOT redefine
+# the simulation config — that still lives in ``configs/experiment.yaml``
+# (loaded via ``utils.config.load_config``).
+#
+# Anything under ``runner:`` here overrides the corresponding field in
+# ``experiment.yaml`` when this file is passed via ``--runner-matrix``.
+# Anything under ``selection:`` is reserved for future filter presets (the
+# CLI does not read it yet — use ``--only``, ``--seed``, etc. instead).
+# ============================================================================
+
+# Path to the authoritative simulation config.  The CLI always loads this.
+config_path: configs/experiment.yaml
+
+# ── Runner overrides ───────────────────────────────────────────────────────
+# Only the fields present here override experiment.yaml ``runner:`` values.
+# **Do not duplicate** keys that match ``experiment.yaml`` — that is two
+# sources of truth. Uncomment only what must differ for *this* host or job
+# (e.g. ``cpu_percent: 0.3`` on a shared cluster, or ``n_workers: 8``).
+#
+# Precedence: CLI (``-j``, ``--output``, ``--subdir``, ``--no-render``) >
+#   ``runner:`` in this file > ``runner:`` in ``experiment.yaml``.
+#
+# Example overrides (uncomment and edit as needed):
+#   n_workers: 8              # fixed count; wins over cpu_percent
+#   cpu_percent: 0.3         # on a shared host; else inherit experiment.yaml
+#   n_workers_cap: 32
+#   subdir: smoke
+#   render: false
+runner: {}
+
+# ── Selection presets ──────────────────────────────────────────────────────
+# Declarative subsets, useful for pinning a nightly or targeted sweep.
+# Unset entries disable filtering on that axis.
+selection:
+  experiments:  # E1..E4 (null = all)
+  scenarios:    # S1..S8 or Baseline-Ex (null = all)
+  fleet_sizes:  # [5, 20, 50] (null = all)
+  sigmas:       # [0, 1, 2]
+  seed_indices: # [0..24]
+  ttls:         # [1, 5]
+  modes:        # [SELF, SELF_OCCLUDED, UMEAN, TRUST, REPUTATION]

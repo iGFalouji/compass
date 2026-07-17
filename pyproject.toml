@@ -1,0 +1,66 @@
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+name = "compass"
+version = "1.0.0"
+description = "ACSOS 2026 maritime fleet simulation"
+readme = "README.md"
+authors = ["COMPASS Research Team <noreply@example.org>"]
+packages = [
+  { include = "env", from = "src" },
+  { include = "sim", from = "src" },
+  { include = "utils", from = "src" },
+  { include = "planner", from = "src" },
+  { include = "comms", from = "src" },
+  { include = "fusion", from = "src" },
+  { include = "oracle", from = "src" },
+  { include = "runner", from = "src" },
+  { include = "analysis", from = "src" },
+  { include = "metrics", from = "src" },
+  { include = "viz", from = "src" },
+]
+
+[tool.poetry.dependencies]
+python = ">=3.10,<3.13"
+pettingzoo = ">=1.24"
+numpy = ">=1.24"
+scipy = ">=1.11"
+pandas = ">=2.0"
+pyarrow = ">=14.0"
+matplotlib = ">=3.8"
+seaborn = ">=0.13"
+imageio = {version = ">=2.33", extras = ["ffmpeg"]}
+torch = ">=2.1"
+tensorboard = ">=2.15"
+pyyaml = ">=6.0"
+tqdm = ">=4.66"
+cbs-mapf = "*"
+space-time-astar = ">=0.8"
+gymnasium = ">=0.29"
+pydantic = "^2.13.3"
+pygame = "^2.6.1"
+plotly = ">=5.20"
+kaleido = "==0.2.1"
+statsmodels = ">=0.14"
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=7.4"
+pytest-cov = ">=4.1"
+black = ">=23"
+ruff = ">=0.1"
+
+[tool.poetry.group.analysis.dependencies]
+tslearn = "^0.8.1"
+similaritymeasures = "^1.4.0"
+hmmlearn = "^0.3.3"
+
+[tool.poetry.group.notebook.dependencies]
+jupyterlab = "^4.2"
+ipykernel = "^6.29"
+ipywidgets = "^8.1"
+notebook = "^7.2"
+nbclient = "^0.10"
+nbformat = "^5.10"
+

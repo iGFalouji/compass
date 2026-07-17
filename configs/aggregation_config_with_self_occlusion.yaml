@@ -1,0 +1,41 @@
+# ─── COMPASS Aggregation Pipeline — self-occluded branch run ─────────────────
+# Used by: tools/aggregate_assets.py
+# Raw results are synced here from:
+#   results/experiments_with_self_occlusion/<timestamp>/
+# ─────────────────────────────────────────────────────────────────────────────
+
+source:
+  raw_dir: results/experiments/20260429-113458
+
+destination:
+  aggregated_dir: results/aggregated/20260429-113458
+
+compass:
+  src: src
+  config: configs/experiment.yaml
+
+experiments:
+  include:
+    - E1
+    - E2
+    - E3
+    - E4
+    - E5
+
+workers:
+  n_workers: 20
+  step_flush_every: 500
+
+outputs:
+  episodes: true
+  steps: true
+  encounters: true
+  agent_meta: true
+  tensors: true
+
+tensors:
+  belief_final: true
+  trust_final: true
+  reputation_final: true
+  trust_series: true
+  reputation_series: true

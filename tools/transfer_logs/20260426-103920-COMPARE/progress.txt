@@ -1,0 +1,95 @@
+[2026-04-26 10:39:20] ========================================================================
+[2026-04-26 10:39:20] assets_mover.py  --  run_id: 20260426-103920-COMPARE
+[2026-04-26 10:39:20] Started at  : 2026-04-26 10:39:20
+[2026-04-26 10:39:20] Run dir     : /datahome/gfalouji/repos/autonomous.maritime/navigation/compass/tools/transfer_logs/20260426-103920-COMPARE
+[2026-04-26 10:39:20] Tail log    : tail -f /datahome/gfalouji/repos/autonomous.maritime/navigation/compass/tools/transfer_logs/20260426-103920-COMPARE/progress.txt
+[2026-04-26 10:39:20] ========================================================================
+[2026-04-26 10:39:20] ========================================================================
+[2026-04-26 10:39:20] COMPARE
+[2026-04-26 10:39:20]   Left     : /datahome/gfalouji/repos/autonomous.maritime/navigation/compass/results
+[2026-04-26 10:39:20]   Right    : /data-project/marine/compass/results
+[2026-04-26 10:39:20]   Depth    : unlimited
+[2026-04-26 10:39:20]   Checksum : no (size only)
+[2026-04-26 10:39:20] ------------------------------------------------------------------------
+[2026-04-26 10:39:20] Scanning left ...
+[2026-04-26 10:39:58]   81767 file(s) in left
+[2026-04-26 10:39:58] Scanning right ...
+[2026-04-26 10:40:01]   81752 file(s) in right
+[2026-04-26 10:40:01] ------------------------------------------------------------------------
+[2026-04-26 10:40:02] ------------------------------------------------------------------------
+[2026-04-26 10:40:02] COMPARE SUMMARY
+[2026-04-26 10:40:02]   Only in left         : 15
+[2026-04-26 10:40:02]   Only in right        : 0
+[2026-04-26 10:40:02]   Size mismatch        : 8
+[2026-04-26 10:40:02]   Checksum mismatch    : 0
+[2026-04-26 10:40:02]   Identical            : 81744
+[2026-04-26 10:40:02] ------------------------------------------------------------------------
+[2026-04-26 10:40:02]   Files only in LEFT (15):
+[2026-04-26 10:40:02]     + experiments/20260424-180014/E1_S2_seed004/N60_sigma2_modeSELF_ttl5/metrics/episode_result.pkl
+[2026-04-26 10:40:02]     + experiments/20260424-180014/E1_S2_seed004/N60_sigma2_modeSELF_ttl5/metrics/metrics.parquet
+[2026-04-26 10:40:02]     + experiments/20260424-180014/E1_S2_seed004/N60_sigma2_modeSELF_ttl5/videos/episode.json
+[2026-04-26 10:40:02]     + experiments/20260424-180014/E1_S2_seed004/N60_sigma2_modeSELF_ttl5/videos/trail_final.png
+[2026-04-26 10:40:02]     + experiments/20260424-180014/E1_S2_seed004/N60_sigma2_modeSELF_ttl5/videos/videos_index.jsonl
+[2026-04-26 10:40:02]     + experiments/20260424-180014/E1_S2_seed005/N60_sigma2_modeSELF_ttl5/logs/encounters.log
+[2026-04-26 10:40:02]     + experiments/20260424-180014/E1_S2_seed005/N60_sigma2_modeSELF_ttl5/logs/episode.log
+[2026-04-26 10:40:02]     + experiments/20260424-180014/E1_S2_seed005/N60_sigma2_modeSELF_ttl5/tensorboard/events.out.tfevents.1777190520.ploen.2802122.3
+[2026-04-26 10:40:02]     + experiments/20260424-180014/E1_S2_seed005/N60_sigma2_modeSELF_ttl5/videos/episode.mp4
+[2026-04-26 10:40:02]     + experiments/20260424-180014/E1_S2_seed009/N60_sigma1_modeTRUST_ttl5/videos/episode.json
+[2026-04-26 10:40:02]     + experiments/20260424-180014/E1_S2_seed009/N60_sigma1_modeTRUST_ttl5/videos/trail_final.png
+[2026-04-26 10:40:02]     + experiments/20260424-180014/E1_S2_seed009/N60_sigma1_modeTRUST_ttl5/videos/videos_index.jsonl
+[2026-04-26 10:40:02]     + experiments/20260424-180014/E1_S2_seed010/N60_sigma1_modeTRUST_ttl5/logs/encounters.log
+[2026-04-26 10:40:02]     + experiments/20260424-180014/E1_S2_seed010/N60_sigma1_modeTRUST_ttl5/logs/episode.log
+[2026-04-26 10:40:02]     + experiments/20260424-180014/E1_S2_seed010/N60_sigma1_modeTRUST_ttl5/tensorboard/events.out.tfevents.1777192775.ploen.2802156.13
+[2026-04-26 10:40:02]   Size mismatches (8):
+[2026-04-26 10:40:02]     ~ experiments/20260424-180014/E1_S2_seed009/N60_sigma1_modeTRUST_ttl5/logs/encounters.log  left=122.02 KB  right=0.00 B
+[2026-04-26 10:40:02]     ~ experiments/20260424-180014/E1_S2_seed009/N60_sigma1_modeTRUST_ttl5/logs/episode.log  left=9.43 MB  right=0.00 B
+[2026-04-26 10:40:02]     ~ experiments/20260424-180014/E1_S2_seed009/N60_sigma1_modeTRUST_ttl5/tensorboard/events.out.tfevents.1777185196.ploen.2802156.12  left=25.24 KB  right=2.57 KB
+[2026-04-26 10:40:02]     ~ experiments/20260424-180014/E1_S2_seed009/N60_sigma1_modeTRUST_ttl5/videos/episode.mp4  left=10.67 MB  right=48.00 B
+[2026-04-26 10:40:02]     ~ experiments/20260424-180014/E1_S2_seed011/N60_sigma0_modeREPUTATION_ttl5/tensorboard/events.out.tfevents.1777171368.ploen.2802090.91  left=4.51 KB  right=4.23 KB
+[2026-04-26 10:40:02]     ~ experiments/20260424-180014/E1_S2_seed011/N60_sigma0_modeTRUST_ttl5/tensorboard/events.out.tfevents.1777180851.ploen.2802154.47  left=3.40 KB  right=3.13 KB
+[2026-04-26 10:40:02]     ~ experiments/20260424-180014/E1_S2_seed015/N60_sigma0_modeUMEAN_ttl5/tensorboard/events.out.tfevents.1777170311.ploen.2802139.7  left=3.40 KB  right=3.13 KB
+[2026-04-26 10:40:02]     ~ experiments/20260424-180014/progress.txt  left=5.50 KB  right=5.50 KB
+[2026-04-26 10:40:02]   Verdict : DIFF  23 difference(s) found.
+[2026-04-26 10:40:02] ========================================================================
+[2026-04-26 10:40:02] Compare report   : /datahome/gfalouji/repos/autonomous.maritime/navigation/compass/tools/transfer_logs/20260426-103920-COMPARE/compare_report.json
+[2026-04-26 10:40:02] ========================================================================
+[2026-04-26 10:40:02] COPY-DIFF  --  23 file(s) to transfer
+[2026-04-26 10:40:02]   From      : /datahome/gfalouji/repos/autonomous.maritime/navigation/compass/results
+[2026-04-26 10:40:02]   To        : /data-project/marine/compass/results
+[2026-04-26 10:40:02]   Overwrite : False
+[2026-04-26 10:40:02]   Workers   : 1
+[2026-04-26 10:40:02] ------------------------------------------------------------------------
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed004/N60_sigma2_modeSELF_ttl5/metrics/episode_result.pkl
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed004/N60_sigma2_modeSELF_ttl5/metrics/metrics.parquet
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed004/N60_sigma2_modeSELF_ttl5/videos/episode.json
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed004/N60_sigma2_modeSELF_ttl5/videos/trail_final.png
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed004/N60_sigma2_modeSELF_ttl5/videos/videos_index.jsonl
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed005/N60_sigma2_modeSELF_ttl5/logs/encounters.log
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed005/N60_sigma2_modeSELF_ttl5/logs/episode.log
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed005/N60_sigma2_modeSELF_ttl5/tensorboard/events.out.tfevents.1777190520.ploen.2802122.3
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed005/N60_sigma2_modeSELF_ttl5/videos/episode.mp4
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed009/N60_sigma1_modeTRUST_ttl5/videos/episode.json
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed009/N60_sigma1_modeTRUST_ttl5/videos/trail_final.png
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed009/N60_sigma1_modeTRUST_ttl5/videos/videos_index.jsonl
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed010/N60_sigma1_modeTRUST_ttl5/logs/encounters.log
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed010/N60_sigma1_modeTRUST_ttl5/logs/episode.log
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed010/N60_sigma1_modeTRUST_ttl5/tensorboard/events.out.tfevents.1777192775.ploen.2802156.13
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed009/N60_sigma1_modeTRUST_ttl5/logs/encounters.log
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed009/N60_sigma1_modeTRUST_ttl5/logs/episode.log
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed009/N60_sigma1_modeTRUST_ttl5/tensorboard/events.out.tfevents.1777185196.ploen.2802156.12
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed009/N60_sigma1_modeTRUST_ttl5/videos/episode.mp4
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed011/N60_sigma0_modeREPUTATION_ttl5/tensorboard/events.out.tfevents.1777171368.ploen.2802090.91
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed011/N60_sigma0_modeTRUST_ttl5/tensorboard/events.out.tfevents.1777180851.ploen.2802154.47
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/E1_S2_seed015/N60_sigma0_modeUMEAN_ttl5/tensorboard/events.out.tfevents.1777170311.ploen.2802139.7
+[2026-04-26 10:40:02] [ok]   experiments/20260424-180014/progress.txt
+[2026-04-26 10:40:02] ------------------------------------------------------------------------
+[2026-04-26 10:40:02] COPY-DIFF COMPLETE
+[2026-04-26 10:40:02]   Transferred : 23
+[2026-04-26 10:40:02]   Skipped     : 0
+[2026-04-26 10:40:02]   Errors      : 0
+[2026-04-26 10:40:02] ========================================================================
+[2026-04-26 10:40:02] ========================================================================
+[2026-04-26 10:40:02] FINAL STATUS : COMPARE + COPY-DIFF SUCCESS -- all differences transferred.
+[2026-04-26 10:40:02] ========================================================================
+[2026-04-26 10:40:02] assets_mover.py  --  finished at 2026-04-26 10:40:02
+[2026-04-26 10:40:02] ========================================================================
